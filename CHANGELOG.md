@@ -7,11 +7,39 @@ version being cut, so you never rename that heading by hand. See
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-21
+
 - `trip_search` and `station_board` now flag cancelled trains with a `cancelled` field on every connection, every leg and every station board entry. A cancelled train has no real time, so it used to look on time. A connection is cancelled as soon as one of its legs is; only the side of a stop the traveller uses counts, so a train cut short before boarding or after alighting still serves the trip.
 - Platforms now show platform changes: they prefer the realtime platform OeBB reports and fall back to the scheduled one. The station board reads the departure or arrival side according to `board_type`.
 - `station_board` accepts `board_type` in any case (`dep`, `Arr`) and rejects values other than DEP and ARR instead of passing them to OeBB.
 - Arrival boards now report the arrival time instead of preferring the departure time of trains that also depart from the station.
 - Known limit: a train cancelled only between the boarding and alighting stops of a leg is not flagged. `service_alerts` can add context about disruptions, but it cannot confirm that a leg runs.
+- Build: bump ruff.
+- Build: bump ruff.
+- Build: bump astral-sh/setup-uv.
+- Build: bump astral-sh/setup-uv.
+- Build: bump ruff.
+- Build: bump opentelemetry-api from 1.45.1 to 1.45.2.
+- Build: bump the python-dependencies group with 2 updates.
+- Build: bump the python-dependencies group with 2 updates.
+- Build: bump astral-sh/setup-uv.
+- Build: bump the python-dependencies group with 3 updates.
+- Build: bump astral-sh/setup-uv.
+- Build: bump httpx2 from 2.10.0 to 2.12.0.
+- Build: bump opentelemetry-api from 1.44.0 to 1.45.1.
+- Build: bump mcp from 2.0.0 to 2.2.0.
+- Build: bump multidict from 6.7.1 to 6.9.1.
+- Build: bump cryptography from 49.0.0 to 50.0.0.
+- Build: bump anyio from 4.14.1 to 4.14.2.
+- Build: bump pyjwt from 2.13.0 to 2.15.0.
+- Build: bump httpcore2 from 2.9.1 to 2.10.0.
+- Build: bump ruff.
+- Build: bump the python-dependencies group with 2 updates.
+- Build: bump astral-sh/setup-uv.
+- Build: bump the python-dependencies group with 2 updates.
+- Build: bump ruff.
+- Build: bump ruff.
+- Build: bump astral-sh/setup-uv.
 
 ## 0.2.8 - 2026-09-21
 
