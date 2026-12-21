@@ -83,7 +83,7 @@ Search train connections between two stations. Supports time planning and direct
 | `time_mode` | string | "departure" | "departure" or "arrival" |
 | `direct_only` | bool | false | Only direct connections |
 
-Each connection has `departure`, `departure_real`, `arrival`, `arrival_real`, `duration`, `changes`, `platform_departure`, `platform_arrival`, `cancelled` and `legs`; each leg has its own platforms and `cancelled`. Platforms are the current ones. A connection is cancelled as soon as one of its legs is. A cancelled train has no `departure_real`, so check `cancelled` before treating it as on time. A train cancelled only between the boarding and alighting stops of a leg is not detected; `service_alerts` lists such disruptions.
+Each connection has `departure`, `departure_real`, `arrival`, `arrival_real`, `duration`, `changes`, `platform_departure`, `platform_arrival`, `cancelled` and `legs`; each leg has its own platforms and `cancelled`. Platforms are the current ones. A connection is cancelled as soon as one of its legs is. A cancelled train has no `departure_real`, so check `cancelled` before treating it as on time. A train cancelled only between the boarding and alighting stops of a leg is not detected. `service_alerts` can add context about disruptions, but it cannot confirm that a leg runs.
 
 ### `service_alerts`
 

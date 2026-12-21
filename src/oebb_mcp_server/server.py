@@ -101,7 +101,8 @@ async def trip_search(
     A connection is cancelled as soon as one of its legs is; a cancelled
     train has no real time, so check `cancelled` before reporting it on time.
     A train cancelled only between the boarding and alighting stops of a leg
-    is not detected; check service_alerts for disruptions on the route.
+    is not detected. service_alerts can add context about disruptions, but it
+    cannot confirm that a leg runs.
 
     Args:
         from_station_id: Departure station ID (e.g. "1190100")

@@ -441,6 +441,37 @@ async def test_oebb_station_board_arrivals_use_the_arrival_side() -> None:
 
     assert result["journeys"][0]["platform"] == "5"
     assert result["journeys"][0]["cancelled"] is True
+    assert result["journeys"][0]["time_planned"] == "2026-04-10T14:28:00"
+
+
+@pytest.mark.asyncio
+async def test_oebb_station_board_arrival_times_never_mix_events() -> None:
+    """Without a realtime arrival, the realtime departure is not used."""
+    response = copy.deepcopy(SAMPLE_STATION_BOARD_RESPONSE)
+    response["svcResL"][0]["res"]["jnyL"][0]["stbStop"] = {
+        "aTimeS": "142800",
+        "dTimeS": "143000",
+        "dTimeR": "143500",
+    }
+    session = _make_session(response)
+
+    result = await async_oebb_station_board(
+        session, station_id="1190100", board_type="ARR"
+    )
+
+    assert result["journeys"][0]["time_planned"] == "2026-04-10T14:28:00"
+    assert result["journeys"][0]["time_real"] is None
+
+
+@pytest.mark.asyncio
+async def test_oebb_station_board_departure_times_are_unchanged() -> None:
+    """A departure board still reports departure times."""
+    session = _make_session(SAMPLE_STATION_BOARD_RESPONSE)
+
+    result = await async_oebb_station_board(session, station_id="1190100")
+
+    assert result["journeys"][0]["time_planned"] == "2026-04-10T14:30:00"
+    assert result["journeys"][0]["time_real"] == "2026-04-10T14:32:00"
 
 
 @pytest.mark.asyncio

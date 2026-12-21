@@ -223,11 +223,14 @@ async def async_oebb_station_board(
             stb_stop = jny.get("stbStop", {})
             date_str = jny.get("date", now.strftime("%Y%m%d"))
 
-            time_planned = stb_stop.get("dTimeS") or stb_stop.get("aTimeS", "")
-            time_real = stb_stop.get("dTimeR") or stb_stop.get("aTimeR")
-
             side = "d" if board_type == "DEP" else "a"
             other_side = "a" if side == "d" else "d"
+
+            # Both times come from the same event, so a missing realtime arrival
+            # never borrows the realtime departure.
+            time_side = side if stb_stop.get(f"{side}TimeS") else other_side
+            time_planned = stb_stop.get(f"{time_side}TimeS", "")
+            time_real = stb_stop.get(f"{time_side}TimeR")
             platform = _platform(stb_stop, side) or _platform(stb_stop, other_side)
 
             journeys.append(
