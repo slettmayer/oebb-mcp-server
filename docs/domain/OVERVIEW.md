@@ -27,13 +27,13 @@ Industry: public transport / developer tooling (AI integration).
 - Returned by station search; used as input to all other queries
 
 **Journey** -- A single train service on a station board.
-- Key fields: `product` (e.g. "RJ 162"), `direction`, `time_planned`, `time_real` (nullable), `platform`
+- Key fields: `product` (e.g. "RJ 162"), `direction`, `time_planned`, `time_real` (nullable), `platform` (realtime when OeBB reports a change), `cancelled`
 
 **Connection** -- A complete travel option between two stations, potentially multi-leg.
-- Key fields: `departure`, `arrival`, `departure_real`, `arrival_real`, `duration`, `changes`, `legs`
+- Key fields: `departure`, `arrival`, `departure_real`, `arrival_real`, `duration`, `changes`, `platform_departure`, `platform_arrival` (realtime when OeBB reports a change), `cancelled` (true as soon as one leg is cancelled), `legs`
 
 **Leg** -- One segment of a Connection on a single train service.
-- Key fields: `product`, `direction`, `from_station`, `to_station`, `departure`, `arrival`
+- Key fields: `product`, `direction`, `from_station`, `to_station`, `departure`, `arrival`, `platform_departure`, `platform_arrival`, `cancelled`
 
 **ServiceAlert** -- An active disruption or operational notice from OeBB HIM.
 - Key fields: `id` (e.g. "HIM_12345"), `headline`, `text`, `priority`, `start_date`, `end_date`, `from_station`, `to_station`

@@ -7,6 +7,12 @@ version being cut, so you never rename that heading by hand. See
 
 ## Unreleased
 
+- `trip_search` and `station_board` now flag cancelled trains with a `cancelled` field on every connection, every leg and every station board entry. A cancelled train has no real time, so it used to look on time. A connection is cancelled as soon as one of its legs is; only the side of a stop the traveller uses counts, so a train cut short before boarding or after alighting still serves the trip.
+- Platforms now show platform changes: they prefer the realtime platform OeBB reports and fall back to the scheduled one. The station board reads the departure or arrival side according to `board_type`.
+- `station_board` accepts `board_type` in any case (`dep`, `Arr`) and rejects values other than DEP and ARR instead of passing them to OeBB.
+- Arrival boards now report the arrival time instead of preferring the departure time of trains that also depart from the station.
+- Known limit: a train cancelled only between the boarding and alighting stops of a leg is not flagged. `service_alerts` can add context about disruptions, but it cannot confirm that a leg runs.
+
 ## 0.2.8 - 2026-09-21
 
 - Build: bump ruff in the python-dependencies group.
