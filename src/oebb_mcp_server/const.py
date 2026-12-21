@@ -13,3 +13,6 @@ OEBB_API_LANG = "deu"
 # All 16 bits set — includes all product classes, notably bit 12 (4096)
 # for private operators like Westbahn and RegioJet.
 OEBB_ALL_PRODUCTS = 65535
+
+# Station board types HAFAS accepts: departures and arrivals
+OEBB_BOARD_TYPES = ("DEP", "ARR")

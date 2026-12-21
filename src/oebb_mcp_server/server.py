@@ -62,12 +62,15 @@ async def station_board(
     """Fetch live departures or arrivals at an OeBB station.
 
     Provide either station_id or station_name (name is auto-resolved).
-    Returns train products, directions, planned/real times, and platforms.
+    Returns train products, directions, planned/real times, the current
+    platform (realtime when OeBB reports a platform change) and a
+    `cancelled` flag per train.
 
     Args:
         station_id: OeBB station ID (e.g. "1190100" for Wien Hbf)
         station_name: Station name to search for (e.g. "Wien Hbf")
         board_type: "DEP" for departures (default), "ARR" for arrivals
+            (case-insensitive)
         max_journeys: Maximum number of journeys to return (default 10)
     """
     async with aiohttp.ClientSession() as session:
@@ -92,7 +95,13 @@ async def trip_search(
 
     Provide station IDs or names for departure and arrival stations.
     Supports future trip planning via time/time_mode parameters.
-    Returns connections with departure/arrival times, duration, changes, and legs.
+    Returns connections with departure/arrival times, duration, changes, the
+    current platforms (realtime when OeBB reports a platform change), a
+    `cancelled` flag, and legs with their own platforms and `cancelled` flag.
+    A connection is cancelled as soon as one of its legs is; a cancelled
+    train has no real time, so check `cancelled` before reporting it on time.
+    A train cancelled only between the boarding and alighting stops of a leg
+    is not detected; check service_alerts for disruptions on the route.
 
     Args:
         from_station_id: Departure station ID (e.g. "1190100")

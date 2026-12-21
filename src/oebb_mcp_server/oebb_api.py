@@ -16,6 +16,7 @@ from oebb_mcp_server.const import (
     OEBB_API_TIMEOUT,
     OEBB_API_VERSION,
     OEBB_AUTH_AID,
+    OEBB_BOARD_TYPES,
     OEBB_CLIENT_ID,
     OEBB_CLIENT_L,
     OEBB_CLIENT_NAME,
@@ -169,6 +170,10 @@ async def async_oebb_station_board(
     Returns a dict with station info and journeys list.
     Returns a dict with just 'message' on error.
     """
+    board_type = board_type.strip().upper()
+    if board_type not in OEBB_BOARD_TYPES:
+        return {"message": "board_type must be DEP or ARR"}
+
     try:
         station = await _async_resolve_station(session, station_id, station_name)
         if not station:
@@ -221,9 +226,9 @@ async def async_oebb_station_board(
             time_planned = stb_stop.get("dTimeS") or stb_stop.get("aTimeS", "")
             time_real = stb_stop.get("dTimeR") or stb_stop.get("aTimeR")
 
-            platform = stb_stop.get("dPltfS", {}).get("txt") or stb_stop.get(
-                "aPltfS", {}
-            ).get("txt")
+            side = "d" if board_type == "DEP" else "a"
+            other_side = "a" if side == "d" else "d"
+            platform = _platform(stb_stop, side) or _platform(stb_stop, other_side)
 
             journeys.append(
                 {
@@ -238,6 +243,8 @@ async def async_oebb_station_board(
                         _format_oebb_time(date_str, time_real) if time_real else None
                     ),
                     "platform": platform,
+                    "cancelled": _is_cancelled(stb_stop, side)
+                    or bool(jny.get("isCncl")),
                 }
             )
 
@@ -346,8 +353,8 @@ async def async_oebb_trip_search(
             arr_time = arr.get("aTimeS", "")
             arr_time_real = arr.get("aTimeR")
 
-            dep_platform = dep.get("dPltfS", {}).get("txt")
-            arr_platform = arr.get("aPltfS", {}).get("txt")
+            dep_platform = _platform(dep, "d")
+            arr_platform = _platform(arr, "a")
 
             dur_raw = con.get("dur", "")
             duration = ""
@@ -397,8 +404,11 @@ async def async_oebb_trip_search(
                         "arrival": _format_oebb_time(
                             con_date, sec_arr.get("aTimeS", "")
                         ),
-                        "platform_departure": sec_dep.get("dPltfS", {}).get("txt"),
-                        "platform_arrival": sec_arr.get("aPltfS", {}).get("txt"),
+                        "platform_departure": _platform(sec_dep, "d"),
+                        "platform_arrival": _platform(sec_arr, "a"),
+                        "cancelled": _is_cancelled(sec_dep, "d")
+                        or _is_cancelled(sec_arr, "a")
+                        or bool(jny.get("isCncl")),
                     }
                 )
 
@@ -420,6 +430,11 @@ async def async_oebb_trip_search(
                     "changes": con.get("chg", 0),
                     "platform_departure": dep_platform,
                     "platform_arrival": arr_platform,
+                    "cancelled": (
+                        _is_cancelled(dep, "d")
+                        or _is_cancelled(arr, "a")
+                        or any(leg["cancelled"] for leg in legs)
+                    ),
                     "legs": legs,
                 }
             )
@@ -440,6 +455,29 @@ async def async_oebb_trip_search(
     except Exception as err:
         _LOGGER.warning("Unexpected error searching OeBB trips: %s", err)
         return {"message": "No data"}
+
+
+def _platform(stop: dict[str, Any], prefix: str) -> str | None:
+    """Return the platform of a HAFAS stop, preferring the realtime one.
+
+    `prefix` is "d" for the departure or "a" for the arrival side.
+    """
+    for key in (f"{prefix}PltfR", f"{prefix}PltfS"):
+        platform = stop.get(key)
+        if isinstance(platform, dict) and platform.get("txt"):
+            return platform["txt"]
+    return None
+
+
+def _is_cancelled(stop: dict[str, Any], prefix: str) -> bool:
+    """Return whether HAFAS marks one side of a stop as cancelled.
+
+    `prefix` is "d" for the departure from the stop or "a" for the arrival at it.
+    A train cut short can lose only the other side, e.g. a train that now starts
+    at the stop has `aCncl` but still departs, so only the side the traveller
+    uses counts.
+    """
+    return bool(stop.get(f"{prefix}Cncl"))
 
 
 def _format_oebb_date(date_str: str) -> str:

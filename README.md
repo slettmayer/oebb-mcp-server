@@ -63,8 +63,10 @@ Fetch live departures or arrivals at a station. Provide either `station_id` or `
 |-----------|------|---------|-------------|
 | `station_id` | string | — | OeBB station ID (e.g. "1190100") |
 | `station_name` | string | — | Station name (auto-resolved) |
-| `board_type` | string | "DEP" | "DEP" for departures, "ARR" for arrivals |
+| `board_type` | string | "DEP" | "DEP" for departures, "ARR" for arrivals (case-insensitive) |
 | `max_journeys` | int | 10 | Maximum journeys |
+
+Each journey has `product`, `direction`, `time_planned`, `time_real`, `platform` and `cancelled`. `platform` is the current platform: when OeBB reports a platform change, it shows the new one.
 
 ### `trip_search`
 
@@ -80,6 +82,8 @@ Search train connections between two stations. Supports time planning and direct
 | `time` | string | now | ISO 8601 time (e.g. "2026-04-15T08:00:00") |
 | `time_mode` | string | "departure" | "departure" or "arrival" |
 | `direct_only` | bool | false | Only direct connections |
+
+Each connection has `departure`, `departure_real`, `arrival`, `arrival_real`, `duration`, `changes`, `platform_departure`, `platform_arrival`, `cancelled` and `legs`; each leg has its own platforms and `cancelled`. Platforms are the current ones. A connection is cancelled as soon as one of its legs is. A cancelled train has no `departure_real`, so check `cancelled` before treating it as on time. A train cancelled only between the boarding and alighting stops of a leg is not detected; `service_alerts` lists such disruptions.
 
 ### `service_alerts`
 
